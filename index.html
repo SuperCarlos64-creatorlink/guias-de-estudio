@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Guías de Estudio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700;800&family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f6f3ea; --surface:#fffdf7; --surface2:#efe9da; --ink:#22312b; --muted:#5d6d64;
+        --line:#ddd5c0; --accent:#0e6b5c; --accent-ink:#ffffff; --accent-soft:#dcefe8;
+        --good:#177245; --good-bg:#dff2e4; --bad:#b3352b; --bad-bg:#fbe3df;
+        --m4:#0e6b5c; --m16:#a85b12; --m17:#2f5d8a;
+        --shadow:0 10px 30px rgba(34,49,43,.10);
+        color-scheme:light;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#131916; --surface:#1c2420; --surface2:#232d28; --ink:#e9ede6; --muted:#a7b3aa;
+          --line:#33413a; --accent:#3fbfa5; --accent-ink:#0c1a16; --accent-soft:#1e3a33;
+          --good:#5fd598; --good-bg:#173528; --bad:#ff9a8a; --bad-bg:#3d211d;
+          --m4:#3fbfa5; --m16:#e8a04c; --m17:#7db1e0;
+          --shadow:0 10px 30px rgba(0,0,0,.35);
+          color-scheme:dark;
+        }
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{margin:0;background:var(--bg);color:var(--ink);font-family:"Public Sans",system-ui,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}
+      button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+      button{font-family:inherit;cursor:pointer}
+      .wrap{max-width:960px;margin:0 auto;padding:20px 16px 64px}
+      h1,h2,h3{font-family:"Bitter",Georgia,serif;line-height:1.15;margin:0}
+      /* ---------- Intro ---------- */
+      .intro{padding:14px 0 6px}
+      .intro h1{font-size:clamp(2rem,6vw,3rem);font-weight:800;letter-spacing:-.01em}
+      .intro p.lead{font-size:1.06rem;color:var(--muted);max-width:60ch;margin:10px 0 0}
+      .mod-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0 4px}
+      .mod-card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:left;width:100%;transition:border-color .15s, transform .15s}
+      .mod-card:hover{transform:translateY(-2px)}
+      .mod-card .tag{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:#fff;margin-bottom:8px}
+      .tag-m4{background:var(--m4)} .tag-m16{background:var(--m16)} .tag-m17{background:var(--m17)}
+      @media (prefers-color-scheme: dark){ .tag-m4,.tag-m16,.tag-m17{color:#101613} }
+      .mod-card h2{font-size:1.02rem}
+      .mod-card p{margin:4px 0 0;color:var(--muted);font-size:.88rem}
+      .mod-card .count{font-weight:800;color:var(--ink)}
+      .mod-card[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+      /* ---------- Toolbar ---------- */
+      .toolbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px;margin-top:14px;border-bottom:1px solid var(--line)}
+      .seg{display:flex;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:5px}
+      .seg button{flex:1;border:0;background:transparent;color:var(--muted);font-weight:700;font-size:.95rem;border-radius:8px;padding:9px 6px;display:flex;align-items:center;justify-content:center;gap:7px}
+      .seg button svg{width:17px;height:17px;flex:none}
+      .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.10)}
+      .filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+      .chip{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:7px 14px;font-weight:600;font-size:.88rem}
+      .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+      .filters .hint{margin-left:auto;color:var(--muted);font-size:.85rem}
+      /* ---------- Flashcards ---------- */
+      .fc-meta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:22px 2px 10px;flex-wrap:wrap}
+      .fc-meta .pos{font-weight:800;font-size:1.05rem}
+      .fc-meta .known{color:var(--muted);font-size:.9rem}
+      .progress{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+      .progress>i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+      .scene{perspective:1400px;margin-top:16px}
+      .fcard{position:relative;width:100%;min-height:320px;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.7,.3,1);cursor:pointer;border-radius:20px}
+      .fcard.flipped{transform:rotateY(180deg)}
+      .face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:28px 26px;display:flex;flex-direction:column}
+      .face.back{transform:rotateY(180deg);background:var(--accent-soft)}
+      .face .modtag{align-self:flex-start;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:#fff}
+      @media (prefers-color-scheme: dark){ .face .modtag{color:#101613} }
+      .face .kind{margin-top:14px;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+      .face .qtext{font-family:"Bitter",Georgia,serif;font-size:clamp(1.25rem,3.4vw,1.7rem);font-weight:700;line-height:1.35;margin-top:8px}
+      .face .atext{font-size:clamp(1.15rem,3vw,1.5rem);font-weight:700;line-height:1.4;margin-top:8px}
+      .face .tap{margin-top:auto;color:var(--muted);font-size:.85rem;display:flex;align-items:center;gap:6px}
+      .face .tap svg{width:15px;height:15px}
+      .fc-actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+      .btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:11px 18px;font-weight:700;font-size:.95rem;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+      .btn svg{width:17px;height:17px}
+      .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+      .btn.good{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+      .btn.bad{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+      .btn:disabled{opacity:.45;cursor:default}
+      .fc-actions .spacer{flex:1}
+      .markstate{font-size:.88rem;color:var(--muted);margin-top:10px;min-height:1.3em}
+      /* ---------- Quiz ---------- */
+      .quiz-head{display:flex;gap:16px;flex-wrap:wrap;margin:22px 2px 12px;align-items:center}
+      .stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-size:.9rem}
+      .stat b{font-size:1.05rem}
+      .quiz-q{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:26px}
+      .quiz-q .qtext{font-family:"Bitter",Georgia,serif;font-size:clamp(1.2rem,3.2vw,1.55rem);font-weight:700;line-height:1.35;margin-top:10px}
+      .opts{display:grid;gap:10px;margin-top:20px}
+      .opt{text-align:left;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:14px 16px;font-size:1rem;font-weight:600;width:100%;display:flex;gap:12px;align-items:flex-start}
+      .opt .letter{flex:none;width:26px;height:26px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);display:grid;place-items:center;font-size:.85rem;font-weight:800;margin-top:1px}
+      .opt:not(:disabled):hover{border-color:var(--accent)}
+      .opt.correct{border-color:var(--good);background:var(--good-bg)}
+      .opt.correct .letter{background:var(--good);color:#fff;border-color:var(--good)}
+      .opt.wrong{border-color:var(--bad);background:var(--bad-bg)}
+      .opt.wrong .letter{background:var(--bad);color:#fff;border-color:var(--bad)}
+      .opt:disabled{cursor:default;opacity:.92}
+      .quiz-foot{margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+      .feedback{font-weight:700}
+      .feedback.ok{color:var(--good)} .feedback.no{color:var(--bad)}
+      .quiz-done{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:30px 26px;text-align:center}
+      .quiz-done .big{font-family:"Bitter",serif;font-size:2.4rem;font-weight:800}
+      .quiz-done p{color:var(--muted)}
+      /* ---------- Lista ---------- */
+      .list-tools{display:flex;gap:10px;margin:22px 0 6px;flex-wrap:wrap;align-items:center}
+      .search{flex:1;min-width:200px;position:relative}
+      .search input{width:100%;padding:12px 14px 12px 42px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:1rem;font-family:inherit}
+      .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+      .group-title{display:flex;align-items:center;gap:10px;margin:26px 2px 12px}
+      .group-title h2{font-size:1.25rem}
+      .group-title .n{color:var(--muted);font-size:.9rem;font-weight:600}
+      .qa{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+      .qa .q{font-weight:700;font-size:1rem}
+      .qa .num{color:var(--muted);font-weight:800;margin-right:8px}
+      .qa .a{display:none;margin-top:10px;padding:12px 14px;background:var(--accent-soft);border-radius:10px;font-weight:600}
+      .qa.open .a{display:block}
+      .qa .reveal{margin-top:10px;border:0;background:none;color:var(--accent);font-weight:700;padding:6px 2px;font-size:.9rem}
+      .empty{padding:34px 10px;text-align:center;color:var(--muted)}
+      .price-card{margin-top:30px;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+      .price-card h2{font-size:1.15rem}
+      .price-card p{margin:4px 0 0;color:var(--muted);font-size:.92rem;max-width:56ch}
+      .price-card .amount{font-family:"Bitter",serif;font-size:1.7rem;font-weight:800;white-space:nowrap}
+      .price-card .amount small{display:block;font-family:"Public Sans",sans-serif;font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+      footer{margin-top:30px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:.88rem}
+      .hidden{display:none !important}
+      @media (max-width:640px){
+        .toolbar{position:static}
+        .mod-cards{grid-template-columns:1fr}
+        .fcard{min-height:300px}
+        .fc-actions .btn{flex:1}
+        .fc-actions .spacer{display:none}
+        .filters .hint{margin-left:0;width:100%}
+      }
+      @media (prefers-reduced-motion: reduce){
+        .fcard{transition:none} html{scroll-behavior:auto}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="intro">
+        <h1>Guías de Estudio</h1>
+        <p class="lead">Aquí están las preguntas de tus tres guías, listas para repasar como en Quizlet: con tarjetas para voltear, un quiz con <strong>todas las preguntas del módulo que elijas (33 en el Módulo 4 y 30 en los Módulos 16 y 17)</strong> donde cada pregunta trae <strong>6 respuestas parecidas, todas del mismo tema, y tienes que seleccionar la correcta</strong>, y la lista completa con respuestas. Son <strong>93 preguntas</strong> en total.</p>
+        <div class="mod-cards" role="group" aria-label="Elegir módulo">
+          <button class="mod-card" data-goto="4" aria-pressed="false">
+            <span class="tag tag-m4">Módulo 4</span>
+            <h2>Desarrollo personal y social · Socialización</h2>
+            <p><span class="count">33 preguntas</span> · sociedad, instituciones, teorías sociales</p>
+          </button>
+          <button class="mod-card" data-goto="16" aria-pressed="false">
+            <span class="tag tag-m16">Módulo 16</span>
+            <h2>Hacia un desarrollo sustentable</h2>
+            <p><span class="count">30 preguntas</span> · fotosíntesis, energía, medio ambiente</p>
+          </button>
+          <button class="mod-card" data-goto="17" aria-pressed="false">
+            <span class="tag tag-m17">Módulo 17</span>
+            <h2>Evolución y sus repercusiones sociales</h2>
+            <p><span class="count">30 preguntas</span> · genética, biodiversidad, bioética</p>
+          </button>
+        </div>
+      </header>
+
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Modo de estudio">
+          <button id="mode-fc" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            Tarjetas
+          </button>
+          <button id="mode-quiz" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            Quiz
+          </button>
+          <button id="mode-list" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>
+            Lista
+          </button>
+        </div>
+        <div class="filters" role="group" aria-label="Filtrar por módulo">
+          <button class="chip" data-filter="all" aria-pressed="true">Todos</button>
+          <button class="chip" data-filter="4" aria-pressed="false">Módulo 4</button>
+          <button class="chip" data-filter="16" aria-pressed="false">Módulo 16</button>
+          <button class="chip" data-filter="17" aria-pressed="false">Módulo 17</button>
+          <span class="hint" id="filter-hint">93 preguntas</span>
+        </div>
+      </div>
+
+      <!-- TARJETAS -->
+      <section id="view-fc" aria-label="Tarjetas de estudio">
+        <div class="fc-meta">
+          <span class="pos" id="fc-pos">Tarjeta 1 de 93</span>
+          <span class="known" id="fc-known">Ya te sabes 0</span>
+        </div>
+        <div class="progress"><i id="fc-bar"></i></div>
+        <div class="scene">
+          <div class="fcard" id="fcard" role="button" tabindex="0" aria-label="Tarjeta. Toca para ver la respuesta">
+            <div class="face front">
+              <span class="modtag" id="fc-tag-front">Módulo 4</span>
+              <div class="kind">Pregunta</div>
+              <div class="qtext" id="fc-q"></div>
+              <div class="tap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
+                Toca la tarjeta para ver la respuesta
+              </div>
+            </div>
+            <div class="face back">
+              <span class="modtag" id="fc-tag-back">Módulo 4</span>
+              <div class="kind">Respuesta</div>
+              <div class="atext" id="fc-a"></div>
+              <div class="tap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
+                Toca para volver a la pregunta
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="fc-actions">
+          <button class="btn" id="fc-prev">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            Anterior
+          </button>
+          <button class="btn bad" id="fc-dunno">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            Aún no me la sé
+          </button>
+          <button class="btn good" id="fc-know">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            Ya me la sé
+          </button>
+          <span class="spacer"></span>
+          <button class="btn" id="fc-shuffle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg>
+            Mezclar
+          </button>
+          <button class="btn primary" id="fc-next">
+            Siguiente
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+        <p class="markstate" id="fc-state"></p>
+      </section>
+
+      <!-- QUIZ -->
+      <section id="view-quiz" class="hidden" aria-label="Quiz de opción múltiple">
+        <div id="quiz-play">
+          <div class="quiz-head">
+            <span class="stat">Pregunta <b id="qz-pos">1 / 30</b></span>
+            <span class="stat">Puntos <b id="qz-score">0</b></span>
+            <span class="stat">Racha <b id="qz-streak">0</b></span>
+            <span class="spacer" style="flex:1"></span>
+            <button class="btn" id="qz-restart">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
+              Nuevo quiz
+            </button>
+          </div>
+          <div class="progress"><i id="qz-bar"></i></div>
+          <div class="quiz-q" style="margin-top:16px">
+            <span class="modtag" id="qz-tag" style="display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:#fff">Módulo 4</span>
+            <div class="qtext" id="qz-q"></div>
+            <p style="margin:14px 0 0;color:var(--muted);font-size:.9rem;font-weight:600">Selecciona la respuesta correcta — 1 de 6 opciones:</p>
+            <div class="opts" id="qz-opts"></div>
+            <div class="quiz-foot">
+              <span class="feedback" id="qz-fb"></span>
+              <span style="flex:1"></span>
+              <button class="btn primary hidden" id="qz-next">Siguiente pregunta</button>
+            </div>
+          </div>
+          <p style="color:var(--muted);font-size:.88rem;margin-top:12px">El quiz trae siempre <strong>las mismas preguntas</strong>: si eliges un solo módulo, son <strong>todas las de ese módulo (33 en el Módulo 4 y 30 en los Módulos 16 y 17)</strong>; si eliges «Todos», son 30 repartidas entre los tres módulos. Aunque lo repitas, las preguntas no cambian; lo que cambia en cada intento es <strong>el orden de las preguntas y la posición de las respuestas</strong>. Cada pregunta trae <strong>6 respuestas</strong> y solo una es la correcta: tienes que seleccionarla. Las respuestas falsas se parecen a la correcta y son del mismo tema, así que no basta con usar la lógica ni descartar las que «se ven raras»: hay que saberse la respuesta.</p>
+        </div>
+        <div id="quiz-done" class="quiz-done hidden">
+          <div class="big" id="qz-final">0 / 0</div>
+          <h2 id="qz-msg" style="margin-top:6px">¡Quiz terminado!</h2>
+          <p id="qz-detail"></p>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
+            <button class="btn primary" id="qz-again">Jugar otra vez</button>
+            <button class="btn hidden" id="qz-retry-wrong">Repasar las que fallé</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LISTA -->
+      <section id="view-list" class="hidden" aria-label="Lista completa de preguntas">
+        <div class="list-tools">
+          <label class="search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="list-search" placeholder="Buscar una pregunta o respuesta…" aria-label="Buscar en la lista" />
+          </label>
+          <button class="btn" id="list-toggle-all">Mostrar todas las respuestas</button>
+        </div>
+        <div id="list-container"></div>
+      </section>
+
+      <aside class="price-card" aria-label="Precio aproximado">
+        <div style="flex:1;min-width:230px">
+          <h2>¿Y aprox cuánto me cobras?</h2>
+          <p>Una página de estudio como esta, con tarjetas, quiz y lista completa, entra en el rango de los planes de Sibaja Tech. El precio exacto se confirma por WhatsApp antes de empezar, con borrador gratis y sin compromiso.</p>
+        </div>
+        <div class="amount"><small>Aprox.</small>$399 – $799 MXN</div>
+      </aside>
+
+      <footer>
+        Preguntas tomadas tal cual de las tres guías que subiste: Módulo 4 (socialización), Módulo 16 (hacia un desarrollo sustentable) y Módulo 17 (evolución y sus repercusiones sociales). Donde la guía trae una clave tipo «1, 2, 4», se refiere al orden de la lista de opciones de tu guía impresa.
+      </footer>
+    </div>
+
+<script>
+"use strict";
+/* ============ DATOS: preguntas y respuestas de las guías ============ */
+var DATA = [
+/* ---------- MÓDULO 4 · Socialización ---------- */
+{m:4,q:"¿Qué es la socialización?",a:"Es el proceso mediante el cual los infantes y los niños aprenden a ser miembros adultos de su sociedad."},
+{m:4,q:"Tipo de sociedad en la que se produjo el desarrollo del capitalismo y el uso de la mano de obra en las industrias.",a:"Moderna e industrializada"},
+{m:4,q:"Es un agente social que, a través de las acciones de los seres humanos, produce efectos e introduce transformaciones sociales.",a:"Agente de cambio social"},
+{m:4,q:"Capacidad de transformar un estado de cosas en el mundo mediante acciones humanas dotadas de sentido, que se producen constantemente a través de prácticas rutinarias.",a:"Agencia"},
+{m:4,q:"Circunstancias sociales y culturales en las que se encuentran inmersos los seres humanos, con las cuales interaccionan durante el proceso de socialización.",a:"Contexto"},
+{m:4,q:"Teoría social que se desprende de la Escuela de Frankfurt. En ella se exige una teoría social trascendental y se condena a las teorías explícitas.",a:"Teoría crítica"},
+{m:4,q:"¿El Lunes del Cerro es un ejemplo de una…?",a:"Tradición"},
+{m:4,q:"¿Qué es una práctica social?",a:"Son acciones rutinarias"},
+{m:4,q:"¿Qué es una tradición?",a:"Se transmite de generación en generación"},
+{m:4,q:"Teoría social que reconoce que la actuación de las personas influye y, a su vez, es afectada por la acción de otros individuos.",a:"Funcionalismo — Émile Durkheim"},
+{m:4,q:"Selecciona las características de la sociedad del conocimiento.",a:"1, 2, 4 (según la lista de tu guía)"},
+{m:4,q:"División de las clases sociales, desarrollo del capitalismo y fortalecimiento de la ciencia son características de la sociedad:",a:"Moderna industrializada"},
+{m:4,q:"¿Qué fenómeno social surgió en la era del conocimiento?",a:"Sociedad del riesgo"},
+{m:4,q:"¿Qué es la tribu?",a:"Cuentan con terreno propio"},
+{m:4,q:"¿Qué es el gens?",a:"Descendencia masculina"},
+{m:4,q:"Muerte, respiración y descanso son necesidades ______ del ser humano.",a:"Biológicas"},
+{m:4,q:"¿Qué es un ser social?",a:"Recibir apoyo y beneficio de otros"},
+{m:4,q:"La familia y la escuela son ejemplos de:",a:"Institución social"},
+{m:4,q:"Relaciona las conceptualizaciones con sus efectos.",a:"1d, 2a, 3b (según tu guía)"},
+{m:4,q:"Es un grupo primario donde los individuos adquieren pautas de comportamiento durante el proceso de socialización.",a:"Familia"},
+{m:4,q:"Durante los primeros años de su vida, el individuo necesita de los cuidados necesarios para poder sobrevivir. Conforme pasa el tiempo, se da cuenta de la importancia que tiene relacionarse con otros y recibir de ellos apoyo y beneficios que no lograría por sí solo. Lo anterior hace referencia al concepto de ser:",a:"Social"},
+{m:4,q:"Propiedad privada, división del trabajo y ganancia son características del:",a:"Capitalismo"},
+{m:4,q:"El uso de tecnología de la información es una característica de la sociedad…",a:"Del conocimiento"},
+{m:4,q:"¿Qué nombre recibió el proyecto científico llevado a cabo durante la Segunda Guerra Mundial para desarrollar la primera bomba atómica?",a:"Proyecto Manhattan"},
+{m:4,q:"La especialización del trabajo es una característica de la sociedad…",a:"Moderna e industrializada"},
+{m:4,q:"Selecciona las instituciones sociales que influyen en la socialización.",a:"1, 3, 4, 5 (según la lista de tu guía)"},
+{m:4,q:"¿A qué teoría social hace referencia el siguiente texto? «Con ayuda de la ciencia y la tecnología se ha podido dominar a las fuerzas naturales; de igual manera, el grupo más fuerte y apto física y mentalmente podrá garantizar a la sociedad un estadio de orden y continuo progreso acorde con la naturaleza».",a:"Positivismo — Auguste Comte"},
+{m:4,q:"Ascenso del fascismo y el nazismo, y desacreditación del movimiento obrero para derrocar al capitalismo, fueron factores que influyeron en el desarrollo de la teoría…",a:"Crítica"},
+{m:4,q:"La religión es ______ social, debido a la conformación de prácticas relacionadas con las formas de vida.",a:"Institución"},
+{m:4,q:"Según Durkheim, la división del trabajo es un factor que propicia…",a:"El cambio social"},
+{m:4,q:"Nelson Mandela y la Madre Teresa de Calcuta son ejemplos de:",a:"Agentes de cambio social"},
+{m:4,q:"Visitar el panteón y las posadas del 16 al 22 son…",a:"Prácticas sociales"},
+{m:4,q:"Teoría comprensiva:",a:"Postula que el Estado es una organización de ayuda y administración que beneficia a la sociedad"},
+/* ---------- MÓDULO 16 · Hacia un desarrollo sustentable ---------- */
+{m:16,q:"Relaciona las siguientes sustancias de acuerdo con el tipo de dispersión.",a:"1: ad · 2: b · 3: ce (según tu guía)"},
+{m:16,q:"¿Qué tipo de sistema disperso es la atmósfera?",a:"Coloide"},
+{m:16,q:"Tipo de dispersión en la que el movimiento de las partículas es provocado por la gravedad.",a:"Suspensión"},
+{m:16,q:"Completa la siguiente ecuación química: 6CO₂ + ___ → C₆H₁₂O₆ + ___",a:"6H₂O → 6O₂"},
+{m:16,q:"Completa la siguiente ecuación química con los coeficientes faltantes: __CO₂ + __H₂O → __NH₃ + __CO₂",a:"6, 6 → 1, 6"},
+{m:16,q:"¿Cuáles son los valores de los coeficientes que balancean la siguiente ecuación? __(NH₂)₂CO + __H₂O → __NH₃ + __CO₂",a:"1, 1 → 2, 1"},
+{m:16,q:"Al realizar ejercicio nuestra respiración se acelera, y esto sucede porque se consume mayor cantidad de…",a:"Glucosa"},
+{m:16,q:"¿Cuál es la molécula que se sintetiza en la fotosíntesis?",a:"Glucosa"},
+{m:16,q:"Los organismos sintetizadores de glucosa son…",a:"Las plantas"},
+{m:16,q:"La molécula altamente energética para los sistemas biológicos es:",a:"ATP"},
+{m:16,q:"¿Cuál de las siguientes moléculas es un reactivo de la reacción de respiración?",a:"O₂"},
+{m:16,q:"¿A qué concepto hace referencia el siguiente ejemplo? Si una planta no cuenta con recursos como luz, temperatura, dióxido de carbono, humedad o compuestos inorgánicos en los parámetros adecuados, se verá afectada su función fotosintética y no crecerá adecuadamente.",a:"Factor limitante"},
+{m:16,q:"¿Qué ley de la termodinámica explica el siguiente planteamiento? El Sol posee una enorme cantidad de energía, la cual no puede ser aprovechada por completo y la libera como calor.",a:"Segunda ley"},
+{m:16,q:"¿Con qué ley se relaciona el siguiente ejemplo? Un deportista, al aumentar su ritmo de entrenamiento, incrementa la liberación de vapor de agua y CO₂.",a:"Segunda ley"},
+{m:16,q:"¿A qué tipo de organismo pertenece la especie identificada con el número 1 (en la imagen de la guía)?",a:"Productor"},
+{m:16,q:"¿Cómo se denomina la esfera de materia sólida que cubre a la Tierra?",a:"Litosfera"},
+{m:16,q:"A partir de la imagen de la guía, identifica las especies que realizan el proceso fotosintético.",a:"1 y 3"},
+{m:16,q:"¿Cuál es la propiedad del agua que permite el metabolismo en el cuerpo de los seres vivos?",a:"Solvente universal"},
+{m:16,q:"¿Qué tipo de relación se muestra en la imagen de la guía?",a:"Interespecífica"},
+{m:16,q:"Primer documento donde se establece la definición de desarrollo sustentable.",a:"Informe Brundtland"},
+{m:16,q:"Es un ejemplo de instrumento legal de la política ambiental nacional que se encuentra solamente por debajo de la Constitución y de los acuerdos internacionales.",a:"LGEEPA"},
+{m:16,q:"¿Qué contaminante secundario se genera al combinar hidrocarburos y óxido de nitrógeno en presencia de la luz solar?",a:"Ozono"},
+{m:16,q:"¿Cuántas kilocalorías recibe el carnívoro 1°? Vegetal (6,903 kcal) → herbívoro (1,380 kcal) → carnívoro 1° ( ? ) → carnívoro 2° (55.2 kcal)",a:"276 kcal"},
+{m:16,q:"¿Qué cantidad de energía tendrá a su disposición el herbívoro si el vegetal elabora 6,800 kcal de tejido?",a:"1,360 kcal"},
+{m:16,q:"Indique el proceso por el cual el nitrógeno molecular queda a disposición de la biosfera.",a:"Metabolismo de bacterias"},
+{m:16,q:"¿Cuál es el nombre del documento en el que se aplica la bioética?",a:"La Carta de la Tierra"},
+{m:16,q:"En algunos municipios del estado de Tlaxcala se ha establecido, por acuerdo de los alcaldes y expertos, la cantidad máxima de uso de agua para el cultivo por hectárea. Esta disposición legal, en materia ambiental, se justifica en el rubro perteneciente a:",a:"Normas"},
+{m:16,q:"¿Con qué otro nombre se le conoce al Informe Brundtland?",a:"Nuestro futuro común"},
+{m:16,q:"Ciudad en la que se llevó a cabo la conferencia internacional sobre protección de los paisajes naturales.",a:"Berna"},
+{m:16,q:"Elige los temas centrales del documento Objetivos de Desarrollo del Milenio.",a:"2, 3, 5, 8, 9 (según la lista de tu guía)"},
+/* ---------- MÓDULO 17 · Evolución y sus repercusiones sociales ---------- */
+{m:17,q:"Es el organismo genéticamente modificado (OGM) para aumentar su contenido de almidón.",a:"Papa"},
+{m:17,q:"La rama de la biología que estudia la estructura y la función de los genes en las moléculas se denomina…",a:"Genética molecular"},
+{m:17,q:"Es el organismo genéticamente modificado (OGM) que se ha utilizado industrialmente como biofármaco y como alimento humano o para animales.",a:"Maíz"},
+{m:17,q:"Un producto transgénico implica…",a:"La inclusión de un nuevo gen en el genoma de un organismo"},
+{m:17,q:"Fenómeno de segregación racial instaurado en Sudáfrica por colonizadores holandeses e ingleses.",a:"Apartheid"},
+{m:17,q:"¿Cuál es el nombre de los caracteres que no se manifiestan en un individuo, pero pueden manifestarse en su descendencia?",a:"Recesivos"},
+{m:17,q:"¿Cómo se le denomina a la variedad de seres vivos que habitan en la Tierra y los patrones que lo conforman?",a:"Biodiversidad"},
+{m:17,q:"Cualquier característica observable en un organismo, determinada por una interacción entre su información genética y su medio.",a:"Fenotipo"},
+{m:17,q:"Los organismos que mantienen un carácter estable, como el color o la altura, a lo largo de varias generaciones se denominan…",a:"Homocigotos"},
+{m:17,q:"La expansión excesiva de cultivos transgénicos por medio del uso de sistemas de cultivo simplificado podría afectar…",a:"Los sistemas ecológicos"},
+{m:17,q:"Distribución de los seres vivos sobre la Tierra.",a:"Biogeografía"},
+{m:17,q:"Principio de la bioética que prioriza el conocimiento del médico sobre la opinión del paciente.",a:"Beneficencia"},
+{m:17,q:"Tratar a cada uno como corresponda, con la finalidad de disminuir las situaciones de desigualdad de ideología, social, cultural, económica, etc. Se refiere al principio de la bioética denominado…",a:"Justicia"},
+{m:17,q:"Proceso continuo de cambio en los seres vivos mediante modificaciones progresivas a lo largo del tiempo.",a:"Evolución"},
+{m:17,q:"Al estudiar dos organismos diferentes, se pueden encontrar similitudes entre sus estructuras o en sus patrones de reproducción. A estas similitudes se les denomina…",a:"Homologías"},
+{m:17,q:"¿Cuáles son las dos posturas antagónicas que confrontan la fe y las evidencias científicas respecto a la procedencia del hombre?",a:"Creacionismo y evolucionismo"},
+{m:17,q:"Es uno de los tres estados de la humanidad propuestos por Auguste Comte y es considerada la adolescencia de la humanidad.",a:"Metafísico"},
+{m:17,q:"¿A qué teoría corresponde el siguiente enunciado? «Las especies van cambiando y adaptándose a lo largo del tiempo».",a:"Evolutiva"},
+{m:17,q:"Conflicto objetivo que se da entre grupos sociales con intereses opuestos, distintos en su posición en el sistema productivo, y no entre individuos aislados.",a:"Lucha de clases"},
+{m:17,q:"Aprender a andar en bicicleta requiere de práctica. ¿A qué tipo de conocimiento pertenece?",a:"Empírico"},
+{m:17,q:"¿Qué término comprende la variedad de ecosistemas y las diferencias genéticas dentro de cada especie?",a:"Biodiversidad"},
+{m:17,q:"Es un principio bioético que se divide en formal y material.",a:"Justicia"},
+{m:17,q:"Uno de los riesgos de los alimentos transgénicos es que, cuando dichos cultivos polinizan a otros no transgénicos, existe contaminación genética, lo cual puede generar…",a:"Disminución de los alimentos no transgénicos"},
+{m:17,q:"Concepto que se refiere a la constitución genética de los individuos de una población.",a:"Genoma"},
+{m:17,q:"¿Cuál es la práctica que pretende incrementar la dotación de genes deseables, reproduciendo seres de alta calidad utilizando técnicas de reproducción asistida?",a:"Eugenesia positiva"},
+{m:17,q:"El miedo, hostilidad, rechazo y odio a los extranjeros se denomina:",a:"Xenofobia"},
+{m:17,q:"Hace referencia a la aversión obsesiva contra hombres y mujeres que integran la diversidad sexual.",a:"Homofobia"},
+{m:17,q:"¿Cómo se le denomina al cambio continuo de los seres vivos, que se ha presentado en las eras geológicas y que ha permitido su sobrevivencia?",a:"Evolución"},
+{m:17,q:"Tipo de genética que se utiliza para llevar a cabo el desarrollo del Proyecto Genoma.",a:"Molecular"},
+{m:17,q:"Los antebrazos en el hombre y las alas de los murciélagos son órganos ______ porque derivan del mismo prototipo ancestral.",a:"Homólogos"}
+];
+/* ============ RESPUESTAS FALSAS PARECIDAS (mismo orden que DATA) ============
+   Cada arreglo trae opciones incorrectas del mismo tema que la pregunta y
+   parecidas a la respuesta correcta, para que no se pueda acertar solo por
+   lógica o por descarte: hay que saberse la respuesta. */
+var DIST = [
+/* ---------- MÓDULO 4 ---------- */
+["Es el proceso mediante el cual los niños aprenden únicamente a leer y escribir en la escuela.","Es la etapa en la que los adolescentes eligen su profesión u oficio.","Es el conjunto de reglas que una sociedad impone solamente a los adultos.","Es el proceso por el cual una persona se aparta de su comunidad para vivir sola.","Es la herencia de bienes materiales que pasa de padres a hijos."],
+["Tradicional y agraria","Feudal y esclavista","Del conocimiento","Tribal y recolectora","Posmoderna y digital"],
+["Institución social","Agente de socialización","Grupo de presión","Actor político tradicional","Líder religioso"],
+["Estructura social","Práctica social","Contexto","Rol social","Institución"],
+["Agencia","Tradición","Ambiente natural","Institución social","Sistema económico"],
+["Teoría comprensiva","Funcionalismo","Positivismo","Interaccionismo simbólico","Estructuralismo"],
+["Práctica social","Institución social","Costumbre moderna","Festividad oficial del Estado","Rito religioso nuevo"],
+["Son normas escritas en las leyes","Son celebraciones que ocurren una vez al año","Son creencias religiosas de un pueblo","Son instituciones creadas por el Estado","Son cambios sociales repentinos"],
+["Se decreta por una autoridad oficial","Dura únicamente una generación","Se aprende solo en la escuela","La impone el gobierno en turno","Nace con la tecnología moderna"],
+["Teoría crítica — Max Horkheimer","Positivismo — Auguste Comte","Teoría comprensiva — Max Weber","Materialismo histórico — Karl Marx","Evolucionismo social — Herbert Spencer"],
+["1, 3, 5 (según la lista de tu guía)","2, 3, 4 (según la lista de tu guía)","1, 2, 3 (según la lista de tu guía)","2, 4, 5 (según la lista de tu guía)","1, 4, 5 (según la lista de tu guía)"],
+["Del conocimiento","Tradicional agraria","Feudal","Posindustrial","Tribal"],
+["Sociedad industrial","Sociedad de masas","Sociedad feudal","Sociedad tradicional","Sociedad agraria"],
+["Descendencia masculina","No tienen organización alguna","Viven únicamente de la industria","Se gobiernan sin territorio definido","Carecen de lazos de parentesco"],
+["Cuentan con terreno propio","Descendencia femenina","Grupo sin ningún parentesco","Organización de tipo religioso","División del trabajo industrial"],
+["Sociales","Culturales","Económicas","Religiosas","Políticas"],
+["Vivir aislado de los demás","Producir todo por sí mismo sin ayuda","Dominar a los otros individuos","Competir siempre con su comunidad","Obedecer normas sin relacionarse"],
+["Práctica social","Agente de cambio social","Tradición","Grupo informal","Fenómeno natural"],
+["1a, 2b, 3d (según tu guía)","1b, 2d, 3a (según tu guía)","1d, 2b, 3a (según tu guía)","1c, 2a, 3d (según tu guía)","1a, 2d, 3c (según tu guía)"],
+["Escuela","Iglesia","Estado","Medios de comunicación","Grupo de amigos"],
+["Biológico","Individual","Económico","Político","Religioso"],
+["Feudalismo","Socialismo","Mercantilismo","Esclavismo","Comunismo primitivo"],
+["Moderna e industrializada","Tradicional","Feudal","Agraria","Tribal"],
+["Proyecto Génesis","Operación Paperclip","Programa Apolo","Proyecto Filadelfia","Operación Overlord"],
+["Del conocimiento","Tradicional agraria","Feudal y esclavista","Tribal recolectora","Posmoderna"],
+["1, 2, 3, 4 (según la lista de tu guía)","2, 3, 4, 5 (según la lista de tu guía)","1, 2, 4, 5 (según la lista de tu guía)","1, 3, 5 (según la lista de tu guía)","2, 4, 5 (según la lista de tu guía)"],
+["Funcionalismo — Émile Durkheim","Teoría crítica — Theodor Adorno","Teoría comprensiva — Max Weber","Materialismo histórico — Karl Marx","Evolucionismo social — Charles Darwin"],
+["Comprensiva","Funcionalista","Positivista","Estructuralista","Evolucionista"],
+["Práctica","Tradición","Agencia","Costumbre","Creencia"],
+["La estabilidad permanente","El conflicto de clases","La desaparición de las instituciones","El aislamiento del individuo","La obediencia tradicional"],
+["Instituciones sociales","Agentes de socialización","Grupos primarios","Líderes tradicionales","Funcionarios del Estado"],
+["Tradiciones escritas","Instituciones sociales","Normas jurídicas","Teorías sociales","Leyes formales"],
+["Postula que el Estado debe desaparecer para liberar a la sociedad","Sostiene que la sociedad se explica únicamente por factores económicos","Afirma que las personas no influyen en la estructura social","Defiende que la ciencia debe dominar a la naturaleza y a las personas","Sostiene que la religión organiza por completo a la sociedad"],
+/* ---------- MÓDULO 16 ---------- */
+["1: b · 2: ad · 3: ce (según tu guía)","1: ce · 2: b · 3: ad (según tu guía)","1: ad · 2: ce · 3: b (según tu guía)","1: b · 2: ce · 3: ad (según tu guía)","1: ce · 2: ad · 3: b (según tu guía)"],
+["Suspensión","Solución verdadera","Mezcla homogénea simple","Emulsión inestable","Disolución molecular"],
+["Coloide","Solución verdadera","Aerosol","Emulsión","Mezcla homogénea"],
+["6O₂ → 6H₂O","12H₂O → 6O₂","6H₂O → 3O₂","3H₂O → 6O₂","6CO₂ → 6H₂O"],
+["1, 1 → 2, 1","6, 6 → 2, 6","1, 6 → 1, 1","2, 2 → 1, 2","6, 1 → 6, 6"],
+["1, 1 → 1, 1","2, 1 → 2, 1","1, 2 → 2, 1","6, 6 → 1, 6","1, 1 → 2, 2"],
+["Agua","Sales minerales","Vitaminas","Lípidos","Celulosa"],
+["Fructosa","Sacarosa","ATP","Almidón","Clorofila"],
+["Los hongos","Los animales","Las bacterias anaerobias","Los protozoos","Los virus"],
+["ADN","ARN","NAD","CO₂","Glucógeno"],
+["CO₂","N₂","H₂","CH₄","O₃"],
+["Cadena alimentaria","Ciclo biogeoquímico","Sucesión ecológica","Homeostasis","Red trófica"],
+["Primera ley","Tercera ley","Ley cero","Ley de la conservación de la masa","Ley de Boyle"],
+["Primera ley","Tercera ley","Ley cero","Ley de Hess","Ley de los gases ideales"],
+["Consumidor primario","Consumidor secundario","Descomponedor","Depredador","Parásito"],
+["Hidrosfera","Atmósfera","Biosfera","Magnetosfera","Astenosfera"],
+["1 y 2","2 y 3","1 y 4","2 y 4","3 y 4"],
+["Capilaridad","Tensión superficial","Alta densidad","Punto de ebullición elevado","Conductividad eléctrica"],
+["Intraespecífica","Depredación","Parasitismo externo","Competencia territorial","Mutualismo obligado"],
+["La Carta de la Tierra","Protocolo de Kioto","Declaración de Río","Agenda 21","Protocolo de Montreal"],
+["Ley General de Vida Silvestre","Ley de Aguas Nacionales","Código Civil Federal","Ley Federal del Trabajo","Reglamento municipal de ecología"],
+["Monóxido de carbono","Dióxido de azufre","Plomo","Metano","Material particulado"],
+["138 kcal","552 kcal","27.6 kcal","690 kcal","110.4 kcal"],
+["680 kcal","2,720 kcal","340 kcal","6,800 kcal","1,020 kcal"],
+["Fotosíntesis de las plantas","Respiración de los animales","Evaporación del agua","Erosión de las rocas","Combustión de la madera"],
+["Informe Brundtland","Declaración de Estocolmo","Protocolo de Kioto","Agenda 2030","Convenio de Basilea"],
+["Leyes generales","Acuerdos internacionales","Costumbres locales","Decretos presidenciales","Programas voluntarios"],
+["La Carta de la Tierra","Cumbre de la Tierra","El futuro que queremos","Desarrollo sin límites","Nuestro planeta común"],
+["Estocolmo","Río de Janeiro","Kioto","Ginebra","Montreal"],
+["1, 2, 3, 4, 5 (según la lista de tu guía)","2, 4, 6, 8, 9 (según la lista de tu guía)","1, 3, 5, 7, 9 (según la lista de tu guía)","2, 3, 4, 5, 6 (según la lista de tu guía)","3, 5, 7, 8, 9 (según la lista de tu guía)"],
+/* ---------- MÓDULO 17 ---------- */
+["Maíz","Soya","Arroz","Tomate","Trigo"],
+["Genética clásica","Citogenética","Genética de poblaciones","Microbiología","Bioquímica general"],
+["Papa","Arroz","Algodón","Canola","Soya"],
+["La eliminación de todos los genes de un organismo","El cruce natural entre dos especies emparentadas","La clonación completa de un organismo adulto","El cambio del fenotipo sin tocar los genes","La selección tradicional de semillas"],
+["Xenofobia","Eugenesia","Discriminación laboral","Colonialismo cultural","Segregación escolar moderna"],
+["Dominantes","Codominantes","Homocigotos","Alelos múltiples","Fenotipos"],
+["Biogeografía","Evolución","Genoma","Especiación","Endemismo"],
+["Genotipo","Genoma","Alelo","Cariotipo","Homocigoto"],
+["Heterocigotos","Híbridos","Recesivos","Mutantes","Dominantes"],
+["El clima de las ciudades","La genética humana de inmediato","Los océanos profundos","La atmósfera superior","La rotación de los cultivos"],
+["Biodiversidad","Evolución","Taxonomía","Paleontología","Ecología de comunidades"],
+["Justicia","Autonomía","No maleficencia","Confidencialidad","Veracidad"],
+["Beneficencia","Autonomía","No maleficencia","Confidencialidad","Solidaridad"],
+["Adaptación inmediata","Mutación única","Selección artificial","Deriva genética aislada","Generación espontánea"],
+["Analogías","Convergencias","Mutaciones","Adaptaciones","Fósiles vivientes"],
+["Materialismo y espiritualismo","Fijismo y catastrofismo","Positivismo y funcionalismo","Racionalismo y empirismo","Teísmo y deísmo"],
+["Teológico","Positivo","Científico","Religioso","Industrial"],
+["Creacionista","Fijista","Catastrofista","Vitalista","Generación espontánea"],
+["Xenofobia","Apartheid","Discriminación personal","Competencia laboral","Conflicto vecinal"],
+["Científico","Teórico","Filosófico","Técnico formal","Religioso"],
+["Biogeografía","Genoma total","Evolución convergente","Endemismo regional","Riqueza de especies únicamente"],
+["Beneficencia","Autonomía","No maleficencia","Prudencia","Confidencialidad"],
+["Aumento de la biodiversidad silvestre","Mejora automática de los cultivos vecinos","Desaparición total de las plagas","Mayor fertilidad del suelo","Menor consumo de agua"],
+["Fenotipo","Genotipo individual","Alelo dominante","Cariotipo","Plásmido"],
+["Eugenesia negativa","Clonación terapéutica","Terapia génica","Selección natural","Mejora genética vegetal"],
+["Homofobia","Misoginia","Intolerancia religiosa","Edadismo","Chovinismo"],
+["Xenofobia","Misandria","Racismo","Edadismo","Intolerancia política"],
+["Adaptación","Mutación","Especiación","Extinción masiva","Deriva continental"],
+["Clásica","Mendeliana","Cuantitativa","Citogenética","De poblaciones"],
+["Análogos","Vestigiales","Convergentes","Rudimentarios","Atávicos"]
+];
+var MODNAME = {4:"Módulo 4",16:"Módulo 16",17:"Módulo 17"};
+var MODCLASS = {4:"tag-m4",16:"tag-m16",17:"tag-m17"};
+
+/* ============ ESTADO ============ */
+var state = {
+  mode:"fc",
+  filter:"all",
+  fcDeck:[], fcIdx:0, flipped:false, known:{},
+  quiz:null
+};
+function $(id){return document.getElementById(id);}
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+  return a;
+}
+function pool(){
+  if(state.filter==="all") return DATA.slice();
+  var f = parseInt(state.filter,10);
+  return DATA.filter(function(d){return d.m===f;});
+}
+function esc(s){
+  return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+/* ============ TARJETAS ============ */
+function fcReset(deck){
+  state.fcDeck = deck || pool();
+  state.fcIdx = 0; state.flipped = false;
+  fcRender();
+}
+function fcRender(){
+  var deck = state.fcDeck, n = deck.length;
+  if(!n){ $("fc-q").textContent="Sin preguntas en esta selección."; $("fc-a").textContent=""; return; }
+  if(state.fcIdx>=n) state.fcIdx = n-1;
+  if(state.fcIdx<0) state.fcIdx = 0;
+  var item = deck[state.fcIdx];
+  var key = DATA.indexOf(item);
+  $("fc-q").textContent = item.q;
+  $("fc-a").textContent = item.a;
+  var tagF = $("fc-tag-front"), tagB = $("fc-tag-back");
+  tagF.textContent = MODNAME[item.m]; tagB.textContent = MODNAME[item.m];
+  tagF.className = "modtag " + MODCLASS[item.m]; tagB.className = "modtag " + MODCLASS[item.m];
+  $("fcard").classList.toggle("flipped", state.flipped);
+  $("fc-pos").textContent = "Tarjeta " + (state.fcIdx+1) + " de " + n;
+  $("fc-bar").style.width = (n? ((state.fcIdx+1)/n*100) : 0) + "%";
+  var knownCount = 0;
+  deck.forEach(function(d){ if(state.known[DATA.indexOf(d)]) knownCount++; });
+  $("fc-known").textContent = "Ya te sabes " + knownCount + " de " + n;
+  $("fc-state").textContent = state.known[key] ? "Marcaste esta tarjeta como «ya me la sé»." : "";
+  $("fc-prev").disabled = state.fcIdx===0;
+  $("fc-next").disabled = state.fcIdx===n-1;
+}
+function fcFlip(){ state.flipped = !state.flipped; $("fcard").classList.toggle("flipped", state.flipped); }
+function fcGo(d){
+  var n = state.fcDeck.length;
+  state.fcIdx = Math.min(n-1, Math.max(0, state.fcIdx + d));
+  state.flipped = false; fcRender();
+}
+function fcMark(val){
+  var item = state.fcDeck[state.fcIdx]; if(!item) return;
+  state.known[DATA.indexOf(item)] = val;
+  if(state.fcIdx < state.fcDeck.length-1){ state.fcIdx++; state.flipped=false; }
+  fcRender();
+}
+$("fcard").addEventListener("click", fcFlip);
+$("fcard").addEventListener("keydown", function(e){ if(e.key===" "||e.key==="Enter"){ e.preventDefault(); fcFlip(); }});
+$("fc-prev").addEventListener("click", function(){ fcGo(-1); });
+$("fc-next").addEventListener("click", function(){ fcGo(1); });
+$("fc-know").addEventListener("click", function(){ fcMark(true); });
+$("fc-dunno").addEventListener("click", function(){ fcMark(false); });
+$("fc-shuffle").addEventListener("click", function(){ state.fcDeck = shuffle(state.fcDeck); state.fcIdx=0; state.flipped=false; fcRender(); });
+document.addEventListener("keydown", function(e){
+  if(state.mode!=="fc") return;
+  if(e.target.tagName==="INPUT") return;
+  if(e.key==="ArrowRight") fcGo(1);
+  if(e.key==="ArrowLeft") fcGo(-1);
+});
+
+/* ============ QUIZ ============ */
+/* El quiz siempre usa las MISMAS preguntas de la selección actual y ese
+   conjunto no cambia entre intentos: cuando se elige un solo módulo trae
+   TODAS sus preguntas (33 en el Módulo 4 y 30 en los Módulos 16 y 17); con
+   «Todos» son 30 repartidas de forma pareja entre los tres módulos. Lo único
+   aleatorio en cada quiz es el orden de las preguntas y la posición de las
+   respuestas. */
+var QUIZ_SIZE = 30;
+function fixedQuizSet(){
+  var p = pool();
+  if(state.filter!=="all") return p.slice();
+  if(p.length <= QUIZ_SIZE) return p.slice();
+  var out = [], step = p.length / QUIZ_SIZE;
+  for(var i=0;i<QUIZ_SIZE;i++) out.push(p[Math.floor(i*step)]);
+  return out;
+}
+function buildOptions(item){
+  /* Primero usa las respuestas falsas parecidas y del mismo tema (DIST);
+     solo si faltaran, completa con respuestas de la misma guía. */
+  var idx = DATA.indexOf(item);
+  var authored = (idx>-1 && DIST[idx]) ? DIST[idx].filter(function(x){return x!==item.a;}) : [];
+  var distract = shuffle(authored).slice(0,5);
+  if(distract.length<5){
+    var sameMod = DATA.filter(function(d){return d.m===item.m && d.a!==item.a;});
+    var answers = [];
+    sameMod.forEach(function(d){
+      if(answers.indexOf(d.a)===-1 && distract.indexOf(d.a)===-1) answers.push(d.a);
+    });
+    distract = distract.concat(shuffle(answers).slice(0, 5-distract.length));
+  }
+  return shuffle(distract.concat([item.a]));
+}
+function quizStart(customDeck){
+  var base = customDeck || fixedQuizSet();
+  var deck = shuffle(base);
+  state.quiz = { deck:deck, idx:0, score:0, streak:0, best:0, answered:false, wrong:[] };
+  $("quiz-play").classList.remove("hidden");
+  $("quiz-done").classList.add("hidden");
+  quizRender();
+}
+function quizRender(){
+  var qz = state.quiz; if(!qz) return;
+  var item = qz.deck[qz.idx];
+  $("qz-pos").textContent = (qz.idx+1) + " / " + qz.deck.length;
+  $("qz-score").textContent = qz.score;
+  $("qz-streak").textContent = qz.streak;
+  $("qz-bar").style.width = (qz.idx / qz.deck.length * 100) + "%";
+  var tag = $("qz-tag");
+  tag.textContent = MODNAME[item.m]; tag.className = MODCLASS[item.m];
+  tag.style.cssText = "display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:#fff";
+  $("qz-q").textContent = item.q;
+  $("qz-fb").textContent = ""; $("qz-fb").className = "feedback";
+  $("qz-next").classList.add("hidden");
+  qz.answered = false;
+  qz.currentOpts = buildOptions(item);
+  var box = $("qz-opts"); box.innerHTML = "";
+  var letters = ["A","B","C","D","E","F"];
+  qz.currentOpts.forEach(function(opt, i){
+    var b = document.createElement("button");
+    b.className = "opt"; b.type = "button";
+    b.innerHTML = '<span class="letter">' + letters[i] + '</span><span>' + esc(opt) + '</span>';
+    b.addEventListener("click", function(){ quizAnswer(b, opt); });
+    box.appendChild(b);
+  });
+}
+function quizAnswer(btn, opt){
+  var qz = state.quiz; if(!qz || qz.answered) return;
+  qz.answered = true;
+  var item = qz.deck[qz.idx];
+  var correct = opt === item.a;
+  var btns = $("qz-opts").querySelectorAll(".opt");
+  btns.forEach(function(b, i){
+    b.disabled = true;
+    if(qz.currentOpts[i] === item.a) b.classList.add("correct");
+  });
+  if(correct){
+    qz.score++; qz.streak++; if(qz.streak>qz.best) qz.best=qz.streak;
+    $("qz-fb").textContent = "¡Correcto!"; $("qz-fb").classList.add("ok");
+  } else {
+    btn.classList.add("wrong"); qz.streak = 0; qz.wrong.push(item);
+    $("qz-fb").textContent = "La respuesta es: " + item.a; $("qz-fb").classList.add("no");
+  }
+  $("qz-score").textContent = qz.score;
+  $("qz-streak").textContent = qz.streak;
+  $("qz-bar").style.width = ((qz.idx+1) / qz.deck.length * 100) + "%";
+  var nx = $("qz-next");
+  nx.textContent = qz.idx === qz.deck.length-1 ? "Ver resultado" : "Siguiente pregunta";
+  nx.classList.remove("hidden");
+}
+$("qz-next").addEventListener("click", function(){
+  var qz = state.quiz; if(!qz) return;
+  if(qz.idx < qz.deck.length-1){ qz.idx++; quizRender(); }
+  else quizFinish();
+});
+function quizFinish(){
+  var qz = state.quiz;
+  $("quiz-play").classList.add("hidden");
+  $("quiz-done").classList.remove("hidden");
+  $("qz-final").textContent = qz.score + " / " + qz.deck.length;
+  var pct = qz.deck.length ? Math.round(qz.score/qz.deck.length*100) : 0;
+  var msg = pct===100 ? "¡Perfecto! Te sabes todo." : pct>=70 ? "¡Muy bien! Ya casi lo dominas." : pct>=40 ? "Vas por buen camino, sigue repasando." : "A repasar con las tarjetas y lo intentas de nuevo.";
+  $("qz-msg").textContent = msg;
+  $("qz-detail").textContent = "Acertaste el " + pct + "% · Tu mejor racha fue de " + qz.best + " respuestas seguidas.";
+  $("qz-retry-wrong").classList.toggle("hidden", qz.wrong.length===0);
+}
+$("qz-restart").addEventListener("click", function(){ quizStart(); });
+$("qz-again").addEventListener("click", function(){ quizStart(); });
+$("qz-retry-wrong").addEventListener("click", function(){
+  if(state.quiz && state.quiz.wrong.length) quizStart(state.quiz.wrong.slice());
+});
+
+/* ============ LISTA ============ */
+var listShowAll = false;
+function listRender(){
+  var term = $("list-search").value.trim().toLowerCase();
+  var items = pool();
+  if(term){
+    items = items.filter(function(d){
+      return d.q.toLowerCase().indexOf(term)>-1 || d.a.toLowerCase().indexOf(term)>-1;
+    });
+  }
+  var cont = $("list-container"); cont.innerHTML = "";
+  if(!items.length){
+    cont.innerHTML = '<div class="empty">No se encontró ninguna pregunta con esa búsqueda.</div>';
+    return;
+  }
+  var mods = state.filter==="all" ? [4,16,17] : [parseInt(state.filter,10)];
+  mods.forEach(function(m){
+    var group = items.filter(function(d){return d.m===m;});
+    if(!group.length) return;
+    var title = document.createElement("div");
+    title.className = "group-title";
+    title.innerHTML = '<span class="tag ' + MODCLASS[m] + '" style="font-size:.72rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:999px;color:#fff">Módulo ' + m + '</span><h2>' +
+      (m===4 ? "Socialización" : m===16 ? "Hacia un desarrollo sustentable" : "Evolución y sus repercusiones sociales") +
+      '</h2><span class="n">' + group.length + ' preguntas</span>';
+    cont.appendChild(title);
+    group.forEach(function(d){
+      var idx = DATA.filter(function(x){return x.m===m;}).indexOf(d) + 1;
+      var div = document.createElement("div");
+      div.className = "qa" + (listShowAll ? " open" : "");
+      div.innerHTML = '<div class="q"><span class="num">' + idx + '.</span>' + esc(d.q) + '</div>' +
+        '<div class="a">' + esc(d.a) + '</div>' +
+        '<button type="button" class="reveal">' + (listShowAll ? "Ocultar respuesta" : "Ver respuesta") + '</button>';
+      div.querySelector(".reveal").addEventListener("click", function(){
+        div.classList.toggle("open");
+        this.textContent = div.classList.contains("open") ? "Ocultar respuesta" : "Ver respuesta";
+      });
+      cont.appendChild(div);
+    });
+  });
+}
+$("list-search").addEventListener("input", listRender);
+$("list-toggle-all").addEventListener("click", function(){
+  listShowAll = !listShowAll;
+  this.textContent = listShowAll ? "Ocultar todas las respuestas" : "Mostrar todas las respuestas";
+  listRender();
+});
+
+/* ============ MODOS Y FILTROS ============ */
+function setMode(mode){
+  state.mode = mode;
+  ["fc","quiz","list"].forEach(function(k){
+    $("mode-"+k).setAttribute("aria-pressed", k===mode ? "true" : "false");
+    $("view-"+k).classList.toggle("hidden", k!==mode);
+  });
+  if(mode==="quiz" && !state.quiz) quizStart();
+  if(mode==="list") listRender();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+$("mode-fc").addEventListener("click", function(){ setMode("fc"); });
+$("mode-quiz").addEventListener("click", function(){ setMode("quiz"); });
+$("mode-list").addEventListener("click", function(){ setMode("list"); });
+
+function setFilter(f){
+  state.filter = f;
+  document.querySelectorAll("[data-filter]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-filter")===f ? "true" : "false");
+  });
+  document.querySelectorAll("[data-goto]").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-goto")===f ? "true" : "false");
+  });
+  var n = pool().length;
+  $("filter-hint").textContent = n + (n===1 ? " pregunta" : " preguntas");
+  fcReset();
+  if(state.quiz) quizStart();
+  if(state.mode==="list") listRender();
+}
+document.querySelectorAll("[data-filter]").forEach(function(b){
+  b.addEventListener("click", function(){ setFilter(b.getAttribute("data-filter")); });
+});
+document.querySelectorAll("[data-goto]").forEach(function(b){
+  b.addEventListener("click", function(){
+    setFilter(b.getAttribute("data-goto"));
+    document.querySelector(".toolbar").scrollIntoView({behavior:"smooth"});
+  });
+});
+
+/* ============ INICIO ============ */
+fcReset();
+</script>
+  </body>
+</html>
