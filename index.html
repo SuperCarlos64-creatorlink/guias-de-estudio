@@ -49,6 +49,26 @@
       .mod-card p{margin:4px 0 0;color:var(--muted);font-size:.88rem}
       .mod-card .count{font-weight:800;color:var(--ink)}
       .mod-card[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+      .mod-card .mini-progress{height:6px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:10px;border:1px solid var(--line)}
+      .mod-card .mini-progress>i{display:block;height:100%;width:0;transition:width .3s}
+      .mini-m4>i{background:var(--m4)} .mini-m16>i{background:var(--m16)} .mini-m17>i{background:var(--m17)}
+      .mod-card .mini-label{font-size:.78rem;color:var(--muted);margin-top:5px;font-weight:600}
+      /* ---------- Panel de avance ---------- */
+      .dash{margin-top:20px;background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px 20px}
+      .dash-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+      .dash-head h2{font-size:1.15rem}
+      .dash-head .dash-total{margin-left:auto;font-family:"Bitter",serif;font-size:1.5rem;font-weight:800}
+      .dash-head .dash-total small{display:block;font-family:"Public Sans",sans-serif;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right}
+      .dash-bar{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;border:1px solid var(--line);margin-top:12px}
+      .dash-bar>i{display:block;height:100%;background:var(--accent);width:0;transition:width .35s}
+      .dash-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+      .dash-note{color:var(--muted);font-size:.85rem;margin:10px 0 0}
+      /* ---------- Quiz extra ---------- */
+      .qz-breakdown{display:grid;gap:8px;margin:16px auto 0;max-width:420px;text-align:left}
+      .qz-breakdown .row{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:.92rem;font-weight:600}
+      .qz-breakdown .row b{margin-left:auto}
+      .qz-breakdown .bar{flex:1;height:7px;background:var(--surface);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+      .qz-breakdown .bar>i{display:block;height:100%}
       /* ---------- Toolbar ---------- */
       .toolbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:14px 0 10px;margin-top:14px;border-bottom:1px solid var(--line)}
       .seg{display:flex;gap:6px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:5px}
@@ -152,18 +172,48 @@
             <span class="tag tag-m4">Módulo 4</span>
             <h2>Desarrollo personal y social · Socialización</h2>
             <p><span class="count">33 preguntas</span> · sociedad, instituciones, teorías sociales</p>
+            <div class="mini-progress mini-m4"><i id="mini-bar-4"></i></div>
+            <div class="mini-label" id="mini-label-4">Ya te sabes 0 de 33</div>
           </button>
           <button class="mod-card" data-goto="16" aria-pressed="false">
             <span class="tag tag-m16">Módulo 16</span>
             <h2>Hacia un desarrollo sustentable</h2>
             <p><span class="count">30 preguntas</span> · fotosíntesis, energía, medio ambiente</p>
+            <div class="mini-progress mini-m16"><i id="mini-bar-16"></i></div>
+            <div class="mini-label" id="mini-label-16">Ya te sabes 0 de 30</div>
           </button>
           <button class="mod-card" data-goto="17" aria-pressed="false">
             <span class="tag tag-m17">Módulo 17</span>
             <h2>Evolución y sus repercusiones sociales</h2>
             <p><span class="count">30 preguntas</span> · genética, biodiversidad, bioética</p>
+            <div class="mini-progress mini-m17"><i id="mini-bar-17"></i></div>
+            <div class="mini-label" id="mini-label-17">Ya te sabes 0 de 30</div>
           </button>
         </div>
+
+        <section class="dash" aria-label="Tu avance de estudio">
+          <div class="dash-head">
+            <h2>Tu avance</h2>
+            <span style="color:var(--muted);font-size:.9rem">Marca en las tarjetas las que ya te sabes y mira cómo avanzas.</span>
+            <div class="dash-total"><small>Dominadas</small><span id="dash-total">0 / 93</span></div>
+          </div>
+          <div class="dash-bar"><i id="dash-bar"></i></div>
+          <div class="dash-actions">
+            <button class="btn primary" id="dash-review-unknown" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+              Repasar solo las que no me sé
+            </button>
+            <button class="btn" id="dash-quiz" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4 12 14l-3-3"/></svg>
+              Ir directo al quiz
+            </button>
+            <button class="btn" id="dash-reset" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 2.6-6.3"/><path d="M3 4v5h5"/></svg>
+              Reiniciar avance
+            </button>
+          </div>
+          <p class="dash-note" id="dash-note">Tu avance se cuenta mientras la página está abierta.</p>
+        </section>
       </header>
 
       <div class="toolbar">
@@ -252,6 +302,7 @@
             <span class="stat">Pregunta <b id="qz-pos">1 / 30</b></span>
             <span class="stat">Puntos <b id="qz-score">0</b></span>
             <span class="stat">Racha <b id="qz-streak">0</b></span>
+            <span class="stat">Tiempo <b id="qz-time">0:00</b></span>
             <span class="spacer" style="flex:1"></span>
             <button class="btn" id="qz-restart">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.3"/><path d="M21 3v6h-6"/></svg>
@@ -270,12 +321,13 @@
               <button class="btn primary hidden" id="qz-next">Siguiente pregunta</button>
             </div>
           </div>
-          <p style="color:var(--muted);font-size:.88rem;margin-top:12px">El quiz trae siempre <strong>las mismas preguntas</strong>: si eliges un solo módulo, son <strong>todas las de ese módulo (33 en el Módulo 4 y 30 en los Módulos 16 y 17)</strong>; si eliges «Todos», son 30 repartidas entre los tres módulos. Aunque lo repitas, las preguntas no cambian; lo que cambia en cada intento es <strong>el orden de las preguntas y la posición de las respuestas</strong>. Cada pregunta trae <strong>6 respuestas</strong> y solo una es la correcta: tienes que seleccionarla. Las respuestas falsas se parecen a la correcta y son del mismo tema, así que no basta con usar la lógica ni descartar las que «se ven raras»: hay que saberse la respuesta.</p>
+          <p style="color:var(--muted);font-size:.88rem;margin-top:12px">El quiz trae siempre <strong>las mismas preguntas</strong>: si eliges un solo módulo, son <strong>todas las de ese módulo (33 en el Módulo 4 y 30 en los Módulos 16 y 17)</strong>; si eliges «Todos», son 30 repartidas entre los tres módulos. Aunque lo repitas, las preguntas no cambian; lo que cambia en cada intento es <strong>el orden de las preguntas y la posición de las respuestas</strong>. Cada pregunta trae <strong>6 respuestas</strong> y solo una es la correcta: tienes que seleccionarla. Las respuestas falsas se parecen a la correcta y son del mismo tema, así que no basta con usar la lógica ni descartar las que «se ven raras»: hay que saberse la respuesta. Si estás en computadora, puedes responder con las teclas <strong>1–6</strong> o <strong>A–F</strong> y avanzar con <strong>Enter</strong>.</p>
         </div>
         <div id="quiz-done" class="quiz-done hidden">
           <div class="big" id="qz-final">0 / 0</div>
           <h2 id="qz-msg" style="margin-top:6px">¡Quiz terminado!</h2>
           <p id="qz-detail"></p>
+          <div class="qz-breakdown" id="qz-breakdown"></div>
           <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px">
             <button class="btn primary" id="qz-again">Jugar otra vez</button>
             <button class="btn hidden" id="qz-retry-wrong">Repasar las que fallé</button>
@@ -536,6 +588,54 @@ function esc(s){
   return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 }
 
+/* ============ PANEL DE AVANCE ============ */
+function knownIn(mod){
+  var total=0, known=0;
+  DATA.forEach(function(d,i){
+    if(mod===null || d.m===mod){ total++; if(state.known[i]) known++; }
+  });
+  return {known:known, total:total};
+}
+function updateDash(){
+  [4,16,17].forEach(function(m){
+    var s = knownIn(m);
+    var bar = $("mini-bar-"+m), label = $("mini-label-"+m);
+    if(bar) bar.style.width = (s.total ? s.known/s.total*100 : 0) + "%";
+    if(label) label.textContent = "Ya te sabes " + s.known + " de " + s.total;
+  });
+  var all = knownIn(null);
+  $("dash-total").textContent = all.known + " / " + all.total;
+  $("dash-bar").style.width = (all.total ? all.known/all.total*100 : 0) + "%";
+  var left = all.total - all.known;
+  $("dash-note").textContent = all.known===0
+    ? "Tu avance se cuenta mientras la página está abierta. Empieza con las tarjetas y marca «Ya me la sé» en las que domines."
+    : (left===0
+      ? "¡Ya te sabes las 93 preguntas! Repásalas de vez en cuando para que no se te olviden."
+      : "Te faltan " + left + (left===1 ? " pregunta" : " preguntas") + " por dominar. Tu avance se cuenta mientras la página está abierta.");
+  var btn = $("dash-review-unknown");
+  btn.disabled = left===0;
+}
+$("dash-review-unknown").addEventListener("click", function(){
+  setMode("fc");
+  var unknown = pool().filter(function(d){ return !state.known[DATA.indexOf(d)]; });
+  if(!unknown.length){
+    $("fc-state").textContent = "En esta selección ya te sabes todas. ¡Bien hecho!";
+    return;
+  }
+  state.fcDeck = unknown; state.fcIdx = 0; state.flipped = false;
+  fcRender();
+  $("fc-state").textContent = "Repasando solo las " + unknown.length + " que aún no te sabes de esta selección.";
+  document.querySelector(".toolbar").scrollIntoView({behavior:"smooth"});
+});
+$("dash-quiz").addEventListener("click", function(){
+  setMode("quiz");
+  document.querySelector(".toolbar").scrollIntoView({behavior:"smooth"});
+});
+$("dash-reset").addEventListener("click", function(){
+  state.known = {};
+  fcRender();
+});
+
 /* ============ TARJETAS ============ */
 function fcReset(deck){
   state.fcDeck = deck || pool();
@@ -560,9 +660,11 @@ function fcRender(){
   var knownCount = 0;
   deck.forEach(function(d){ if(state.known[DATA.indexOf(d)]) knownCount++; });
   $("fc-known").textContent = "Ya te sabes " + knownCount + " de " + n;
-  $("fc-state").textContent = state.known[key] ? "Marcaste esta tarjeta como «ya me la sé»." : "";
+  if(!$("fc-state").dataset.keep) $("fc-state").textContent = state.known[key] ? "Marcaste esta tarjeta como «ya me la sé»." : "";
+  delete $("fc-state").dataset.keep;
   $("fc-prev").disabled = state.fcIdx===0;
   $("fc-next").disabled = state.fcIdx===n-1;
+  updateDash();
 }
 function fcFlip(){ state.flipped = !state.flipped; $("fcard").classList.toggle("flipped", state.flipped); }
 function fcGo(d){
@@ -622,10 +724,20 @@ function buildOptions(item){
   }
   return shuffle(distract.concat([item.a]));
 }
+var qzTimer = null;
+function fmtTime(s){
+  var m = Math.floor(s/60), r = s%60;
+  return m + ":" + (r<10 ? "0" : "") + r;
+}
 function quizStart(customDeck){
   var base = customDeck || fixedQuizSet();
   var deck = shuffle(base);
-  state.quiz = { deck:deck, idx:0, score:0, streak:0, best:0, answered:false, wrong:[] };
+  state.quiz = { deck:deck, idx:0, score:0, streak:0, best:0, answered:false, wrong:[], results:[], startedAt:Date.now() };
+  if(qzTimer) clearInterval(qzTimer);
+  $("qz-time").textContent = "0:00";
+  qzTimer = setInterval(function(){
+    if(state.quiz) $("qz-time").textContent = fmtTime(Math.floor((Date.now()-state.quiz.startedAt)/1000));
+  }, 500);
   $("quiz-play").classList.remove("hidden");
   $("quiz-done").classList.add("hidden");
   quizRender();
@@ -660,6 +772,7 @@ function quizAnswer(btn, opt){
   qz.answered = true;
   var item = qz.deck[qz.idx];
   var correct = opt === item.a;
+  qz.results.push({m:item.m, ok:correct});
   var btns = $("qz-opts").querySelectorAll(".opt");
   btns.forEach(function(b, i){
     b.disabled = true;
@@ -686,19 +799,54 @@ $("qz-next").addEventListener("click", function(){
 });
 function quizFinish(){
   var qz = state.quiz;
+  if(qzTimer){ clearInterval(qzTimer); qzTimer = null; }
+  var secs = Math.floor((Date.now()-qz.startedAt)/1000);
   $("quiz-play").classList.add("hidden");
   $("quiz-done").classList.remove("hidden");
   $("qz-final").textContent = qz.score + " / " + qz.deck.length;
   var pct = qz.deck.length ? Math.round(qz.score/qz.deck.length*100) : 0;
   var msg = pct===100 ? "¡Perfecto! Te sabes todo." : pct>=70 ? "¡Muy bien! Ya casi lo dominas." : pct>=40 ? "Vas por buen camino, sigue repasando." : "A repasar con las tarjetas y lo intentas de nuevo.";
   $("qz-msg").textContent = msg;
-  $("qz-detail").textContent = "Acertaste el " + pct + "% · Tu mejor racha fue de " + qz.best + " respuestas seguidas.";
+  $("qz-detail").textContent = "Acertaste el " + pct + "% · Tu mejor racha fue de " + qz.best + " respuestas seguidas · Tiempo: " + fmtTime(secs) + ".";
+  var bd = $("qz-breakdown"); bd.innerHTML = "";
+  var modsPresent = [];
+  qz.results.forEach(function(r){ if(modsPresent.indexOf(r.m)===-1) modsPresent.push(r.m); });
+  if(modsPresent.length>1){
+    modsPresent.forEach(function(m){
+      var rs = qz.results.filter(function(r){return r.m===m;});
+      var ok = rs.filter(function(r){return r.ok;}).length;
+      var p = rs.length ? Math.round(ok/rs.length*100) : 0;
+      var row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = '<span class="tag ' + MODCLASS[m] + '" style="font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:#fff">' + MODNAME[m] + '</span>' +
+        '<span class="bar"><i style="width:' + p + '%;background:var(--m' + m + ')"></i></span><b>' + ok + ' / ' + rs.length + '</b>';
+      bd.appendChild(row);
+    });
+  }
   $("qz-retry-wrong").classList.toggle("hidden", qz.wrong.length===0);
 }
 $("qz-restart").addEventListener("click", function(){ quizStart(); });
 $("qz-again").addEventListener("click", function(){ quizStart(); });
 $("qz-retry-wrong").addEventListener("click", function(){
   if(state.quiz && state.quiz.wrong.length) quizStart(state.quiz.wrong.slice());
+});
+document.addEventListener("keydown", function(e){
+  if(state.mode!=="quiz" || !state.quiz) return;
+  if(e.target.tagName==="INPUT") return;
+  if(!$("quiz-done").classList.contains("hidden")) return;
+  var qz = state.quiz;
+  if(!qz.answered){
+    var idx = -1;
+    if(/^[1-6]$/.test(e.key)) idx = parseInt(e.key,10)-1;
+    else if(/^[a-fA-F]$/.test(e.key)) idx = e.key.toLowerCase().charCodeAt(0)-97;
+    if(idx>=0){
+      var btns = $("qz-opts").querySelectorAll(".opt");
+      if(btns[idx]){ e.preventDefault(); btns[idx].click(); }
+    }
+  } else if(e.key==="Enter"){
+    e.preventDefault();
+    $("qz-next").click();
+  }
 });
 
 /* ============ LISTA ============ */
